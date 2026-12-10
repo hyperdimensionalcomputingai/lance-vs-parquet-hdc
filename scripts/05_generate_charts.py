@@ -99,7 +99,7 @@ def plot_write_time(prep: dict) -> Path:
         )
 
     ax.annotate(
-        "14× faster write",
+        f"≈{times[1] / times[0]:.0f}× faster\nthan tuned Parquet",
         xy=(0, times[0] + 2.5),
         xytext=(0.48, 12.2),
         fontsize=12.2,
@@ -121,7 +121,7 @@ def plot_write_time(prep: dict) -> Path:
     fig.text(
         0.11,
         0.865,
-        "All formats compressed with Zstd. Lance writes contiguous fixed-size lists with zero layout tuning.",
+        "Local WineMag table writes with Zstd compression, before vector index build.",
         fontsize=11.8,
         color=C_SUBTEXT,
     )
@@ -207,7 +207,7 @@ def plot_disk_footprint(prep: dict) -> Path:
     fig.text(
         0.11,
         0.865,
-        "External HNSW duplicates all 119,988 vectors; Lance IVF_PQ refines against the table.",
+        "USearch stores FP16 vectors here. Lance IVF_PQ stores compact codes and refines from the table.",
         fontsize=11.5,
         color=C_SUBTEXT,
     )
@@ -264,14 +264,12 @@ def plot_fsl_random_take(fsl: dict) -> Path:
     ax.set_yscale("log")
     ax.set_ylim(0.25, 500000)
     ax.set_xticks(x)
-    ax.set_xticklabels(
-        [
-            "k = 10 rows\n(208× faster vs. tuned PQ)",
-            "k = 100 rows\n(126× faster vs. tuned PQ)",
-            "k = 1,000 rows\n(23× faster vs. tuned PQ)",
-        ],
-        fontsize=12.0,
-    )
+    labels = []
+    for k in ks:
+        readers = fsl["benchmarks"][k]
+        ratio = readers["parquet_tuned_duckdb_filter"]["io_only"]["p50_ms"] / readers["lance_take"]["io_only"]["p50_ms"]
+        labels.append(f"{k} rows\n({ratio:.0f}× vs. tuned DuckDB)")
+    ax.set_xticklabels(labels, fontsize=12.0)
     ax.set_ylabel("Median I/O + decode latency (ms, log scale)")
     ax.legend(loc="upper left", ncol=3, fontsize=11.2)
 
@@ -287,7 +285,7 @@ def plot_fsl_random_take(fsl: dict) -> Path:
     fig.text(
         0.10,
         0.865,
-        "Median (p50) latency across 5 trials (ms). Even with 50 KiB pages + page index, Parquet stays 23×–208× slower.",
+        "Local WineMag reads: Lance take(), DuckDB row filters and PyArrow take().",
         fontsize=11.8,
         color=C_SUBTEXT,
     )
@@ -459,7 +457,7 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     fig.text(
         0.09,
         0.865,
-        "Lance wins decisively on 8,192-d HV hydration (Q7) and guarantees 10/10 filtered rows (Q8) with a 70 MB index.",
+        "Q8 and Q9: Lance prefilters. DuckDB filters candidates from one global USearch lookup.",
         fontsize=11.8,
         color=C_SUBTEXT,
     )
@@ -512,7 +510,7 @@ def plot_graph_traversal(graph: dict) -> Path:
         ax.text(
             val + 0.4,
             bar.get_y() + bar.get_height() / 2,
-            f"{val:.2f} ms  ({sp:.1f}× faster)",
+            f"{val:.2f} ms  ({sp:.2f}× faster)",
             va="center",
             ha="left",
             fontsize=12.0,
@@ -548,7 +546,7 @@ def plot_graph_traversal(graph: dict) -> Path:
     fig.text(
         0.04,
         0.865,
-        f"lance-csr runs OpenCypher directly over the shared Wine.lance table ({graph['meta']['csr_load_ms']:.1f} ms persisted CSR cold load).",
+        f"Graph traversal reuses Wine records with derived entity and relationship tables ({graph['meta']['csr_load_ms']:.1f} ms persisted CSR cold load).",
         fontsize=11.8,
         color=C_SUBTEXT,
     )
