@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local generated storage artifacts & large embedding caches
+data/storage/
+data/winemag/*.pt
+data/winemag/*.npy
+data/winemag/.fastembed_cache/
+data/winemag/_embed_shards_tmp/
+.duckdb_extensions/

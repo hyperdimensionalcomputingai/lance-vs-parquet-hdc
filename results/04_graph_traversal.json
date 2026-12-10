@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "num_seeds": 25,
+    "num_warmup": 3,
+    "csr_load_ms": 75.6
+  },
+  "queries": {
+    "G1_2hop_sibling_wines": {
+      "lance_csr": {
+        "p50_ms": 2.655,
+        "p95_ms": 4.529,
+        "mean_ms": 2.904
+      },
+      "duckdb_parquet_join": {
+        "p50_ms": 12.205,
+        "p95_ms": 15.341,
+        "mean_ms": 12.731
+      },
+      "speedup_p50": 4.6,
+      "row_counts_exact_match": true
+    },
+    "G2_2hop_winery_varieties": {
+      "lance_csr": {
+        "p50_ms": 1.335,
+        "p95_ms": 1.566,
+        "mean_ms": 1.355
+      },
+      "duckdb_parquet_join": {
+        "p50_ms": 5.447,
+        "p95_ms": 5.598,
+        "mean_ms": 5.422
+      },
+      "speedup_p50": 4.08,
+      "row_counts_exact_match": true
+    },
+    "G3_4hop_covarietal_wineries": {
+      "lance_csr": {
+        "p50_ms": 10.871,
+        "p95_ms": 30.418,
+        "mean_ms": 12.206
+      },
+      "duckdb_parquet_join": {
+        "p50_ms": 20.66,
+        "p95_ms": 51.421,
+        "mean_ms": 24.218
+      },
+      "speedup_p50": 1.9,
+      "row_counts_exact_match": true
+    }
+  }
+}

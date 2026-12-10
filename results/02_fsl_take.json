@@ -1,0 +1,285 @@
+{
+  "meta": {
+    "num_rows": 119988,
+    "hv_dim": 8192,
+    "take_sizes": [
+      10,
+      100,
+      1000
+    ],
+    "num_trials": 5,
+    "num_warmup": 1,
+    "columns": [
+      "row_idx",
+      "wine_id",
+      "title",
+      "country",
+      "points",
+      "price",
+      "hv"
+    ]
+  },
+  "benchmarks": {
+    "k=10": {
+      "lance_take": {
+        "io_only": {
+          "p50_ms": 0.821,
+          "p95_ms": 0.911,
+          "mean_ms": 0.835,
+          "min_ms": 0.794,
+          "max_ms": 0.911
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 0.975,
+          "p95_ms": 1.126,
+          "mean_ms": 1.012,
+          "min_ms": 0.963,
+          "max_ms": 1.126
+        }
+      },
+      "parquet_default_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 11955.255,
+          "p95_ms": 12158.712,
+          "mean_ms": 11902.415,
+          "min_ms": 11686.666,
+          "max_ms": 12158.712
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 11956.352,
+          "p95_ms": 12160.305,
+          "mean_ms": 11903.863,
+          "min_ms": 11687.858,
+          "max_ms": 12160.305
+        }
+      },
+      "parquet_tuned_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 2192.069,
+          "p95_ms": 2216.745,
+          "mean_ms": 2197.44,
+          "min_ms": 2190.372,
+          "max_ms": 2216.745
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2192.858,
+          "p95_ms": 2217.142,
+          "mean_ms": 2197.954,
+          "min_ms": 2190.867,
+          "max_ms": 2217.142
+        }
+      },
+      "parquet_default_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 2507.327,
+          "p95_ms": 2611.78,
+          "mean_ms": 2526.739,
+          "min_ms": 2486.186,
+          "max_ms": 2611.78
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2507.826,
+          "p95_ms": 2612.227,
+          "mean_ms": 2527.196,
+          "min_ms": 2486.622,
+          "max_ms": 2612.227
+        }
+      },
+      "parquet_tuned_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 170.423,
+          "p95_ms": 197.227,
+          "mean_ms": 171.737,
+          "min_ms": 148.883,
+          "max_ms": 197.227
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 170.895,
+          "p95_ms": 197.593,
+          "mean_ms": 172.145,
+          "min_ms": 149.251,
+          "max_ms": 197.593
+        }
+      },
+      "rss_mb": {
+        "before": 357.9,
+        "after_lance": 366.7,
+        "after_all": 8376.4
+      }
+    },
+    "k=100": {
+      "lance_take": {
+        "io_only": {
+          "p50_ms": 3.808,
+          "p95_ms": 4.091,
+          "mean_ms": 3.858,
+          "min_ms": 3.612,
+          "max_ms": 4.091
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 4.316,
+          "p95_ms": 7.523,
+          "mean_ms": 4.975,
+          "min_ms": 4.179,
+          "max_ms": 7.523
+        }
+      },
+      "parquet_default_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 11938.761,
+          "p95_ms": 12165.309,
+          "mean_ms": 11987.936,
+          "min_ms": 11754.729,
+          "max_ms": 12165.309
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 11940.777,
+          "p95_ms": 12167.347,
+          "mean_ms": 11989.91,
+          "min_ms": 11756.397,
+          "max_ms": 12167.347
+        }
+      },
+      "parquet_tuned_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 2271.192,
+          "p95_ms": 2316.261,
+          "mean_ms": 2270.347,
+          "min_ms": 2237.351,
+          "max_ms": 2316.261
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2271.973,
+          "p95_ms": 2317.052,
+          "mean_ms": 2271.154,
+          "min_ms": 2238.033,
+          "max_ms": 2317.052
+        }
+      },
+      "parquet_default_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 2540.973,
+          "p95_ms": 2600.998,
+          "mean_ms": 2549.74,
+          "min_ms": 2522.857,
+          "max_ms": 2600.998
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2541.71,
+          "p95_ms": 2610.187,
+          "mean_ms": 2553.601,
+          "min_ms": 2530.699,
+          "max_ms": 2610.187
+        }
+      },
+      "parquet_tuned_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 479.639,
+          "p95_ms": 504.036,
+          "mean_ms": 474.476,
+          "min_ms": 421.804,
+          "max_ms": 504.036
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 480.312,
+          "p95_ms": 504.824,
+          "mean_ms": 475.252,
+          "min_ms": 422.468,
+          "max_ms": 504.824
+        }
+      },
+      "rss_mb": {
+        "before": 8378.3,
+        "after_lance": 8383.0,
+        "after_all": 9427.5
+      }
+    },
+    "k=1000": {
+      "lance_take": {
+        "io_only": {
+          "p50_ms": 23.811,
+          "p95_ms": 25.518,
+          "mean_ms": 23.755,
+          "min_ms": 22.583,
+          "max_ms": 25.518
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 28.006,
+          "p95_ms": 31.477,
+          "mean_ms": 28.506,
+          "min_ms": 26.731,
+          "max_ms": 31.477
+        }
+      },
+      "parquet_default_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 12167.063,
+          "p95_ms": 12437.154,
+          "mean_ms": 12121.484,
+          "min_ms": 11880.98,
+          "max_ms": 12437.154
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 12173.617,
+          "p95_ms": 12451.283,
+          "mean_ms": 12128.533,
+          "min_ms": 11885.203,
+          "max_ms": 12451.283
+        }
+      },
+      "parquet_tuned_pyarrow_take": {
+        "io_only": {
+          "p50_ms": 2278.732,
+          "p95_ms": 2288.947,
+          "mean_ms": 2279.083,
+          "min_ms": 2269.646,
+          "max_ms": 2288.947
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2282.248,
+          "p95_ms": 2294.169,
+          "mean_ms": 2283.112,
+          "min_ms": 2273.097,
+          "max_ms": 2294.169
+        }
+      },
+      "parquet_default_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 2620.184,
+          "p95_ms": 2670.607,
+          "mean_ms": 2602.028,
+          "min_ms": 2521.337,
+          "max_ms": 2670.607
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 2625.113,
+          "p95_ms": 2688.791,
+          "mean_ms": 2611.26,
+          "min_ms": 2527.108,
+          "max_ms": 2688.791
+        }
+      },
+      "parquet_tuned_duckdb_filter": {
+        "io_only": {
+          "p50_ms": 556.575,
+          "p95_ms": 607.597,
+          "mean_ms": 563.636,
+          "min_ms": 542.528,
+          "max_ms": 607.597
+        },
+        "e2e_with_torchhd": {
+          "p50_ms": 562.709,
+          "p95_ms": 612.22,
+          "mean_ms": 569.582,
+          "min_ms": 548.52,
+          "max_ms": 612.22
+        }
+      },
+      "rss_mb": {
+        "before": 9428.8,
+        "after_lance": 8189.2,
+        "after_all": 7706.2
+      }
+    }
+  }
+}

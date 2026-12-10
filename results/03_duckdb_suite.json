@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "analytical_runs": 10,
+    "vector_queries": 25,
+    "lance_nprobs": 20,
+    "lance_refine_factor": 10,
+    "usearch_expansion_search": 64,
+    "usearch_mode": "mmap_view"
+  },
+  "analytical": {
+    "Q1_agg_country": {
+      "lance": {
+        "p50_ms": 3.271,
+        "p95_ms": 3.7,
+        "mean_ms": 3.261
+      },
+      "parquet_default": {
+        "p50_ms": 2.035,
+        "p95_ms": 2.258,
+        "mean_ms": 2.058
+      },
+      "parquet_tuned": {
+        "p50_ms": 1.873,
+        "p95_ms": 2.041,
+        "mean_ms": 1.912
+      },
+      "result_rows": 15
+    },
+    "Q2_selective_filter": {
+      "lance": {
+        "p50_ms": 5.357,
+        "p95_ms": 5.65,
+        "mean_ms": 5.392
+      },
+      "parquet_default": {
+        "p50_ms": 9.029,
+        "p95_ms": 9.414,
+        "mean_ms": 9.065
+      },
+      "parquet_tuned": {
+        "p50_ms": 3.975,
+        "p95_ms": 4.47,
+        "mean_ms": 4.032
+      },
+      "result_rows": 50
+    },
+    "Q3_variety_stats": {
+      "lance": {
+        "p50_ms": 5.238,
+        "p95_ms": 5.315,
+        "mean_ms": 5.233
+      },
+      "parquet_default": {
+        "p50_ms": 2.767,
+        "p95_ms": 2.863,
+        "mean_ms": 2.743
+      },
+      "parquet_tuned": {
+        "p50_ms": 2.519,
+        "p95_ms": 2.621,
+        "mean_ms": 2.516
+      },
+      "result_rows": 20
+    },
+    "Q4_old_world_vintage": {
+      "lance": {
+        "p50_ms": 3.153,
+        "p95_ms": 3.538,
+        "mean_ms": 3.135
+      },
+      "parquet_default": {
+        "p50_ms": 2.503,
+        "p95_ms": 2.736,
+        "mean_ms": 2.542
+      },
+      "parquet_tuned": {
+        "p50_ms": 2.039,
+        "p95_ms": 2.286,
+        "mean_ms": 2.059
+      },
+      "result_rows": 25
+    }
+  },
+  "vector_hybrid": {
+    "queries": {
+      "Q5_vec_top10_meta": {
+        "lance": {
+          "p50_ms": 24.893,
+          "p95_ms": 28.232,
+          "mean_ms": 25.351,
+          "recall_at_10": 0.88
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 85.687,
+          "p95_ms": 115.492,
+          "mean_ms": 87.539,
+          "recall_at_10": 0.988
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 4.525,
+          "p95_ms": 5.037,
+          "mean_ms": 4.462,
+          "recall_at_10": 0.988
+        }
+      },
+      "Q6_vec_top100_meta": {
+        "lance": {
+          "p50_ms": 41.282,
+          "p95_ms": 42.4,
+          "mean_ms": 41.201
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 30.597,
+          "p95_ms": 38.984,
+          "mean_ms": 31.811
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 6.89,
+          "p95_ms": 8.047,
+          "mean_ms": 6.93
+        }
+      },
+      "Q7_vec_top20_hydrate_hv": {
+        "lance": {
+          "p50_ms": 25.401,
+          "p95_ms": 26.019,
+          "mean_ms": 25.466
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 2512.113,
+          "p95_ms": 2548.061,
+          "mean_ms": 2514.475
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 259.039,
+          "p95_ms": 289.242,
+          "mean_ms": 263.673
+        }
+      },
+      "Q8_hybrid_france_price_le_50": {
+        "lance": {
+          "p50_ms": 23.685,
+          "p95_ms": 24.789,
+          "mean_ms": 23.836,
+          "avg_returned_rows": 10
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 59.96,
+          "p95_ms": 91.943,
+          "mean_ms": 67.591,
+          "avg_returned_rows": 5.4
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 9.326,
+          "p95_ms": 10.833,
+          "mean_ms": 9.336,
+          "avg_returned_rows": 5.4
+        }
+      },
+      "Q9_hybrid_90plus_vintage2012": {
+        "lance": {
+          "p50_ms": 23.707,
+          "p95_ms": 24.063,
+          "mean_ms": 23.684,
+          "avg_returned_rows": 10
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 14.751,
+          "p95_ms": 16.122,
+          "mean_ms": 14.618,
+          "avg_returned_rows": 9.64
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 8.892,
+          "p95_ms": 10.149,
+          "mean_ms": 8.824,
+          "avg_returned_rows": 9.64
+        }
+      },
+      "Q10_vec_top50_agg_country": {
+        "lance": {
+          "p50_ms": 33.433,
+          "p95_ms": 34.223,
+          "mean_ms": 33.375
+        },
+        "parquet_default_usearch": {
+          "p50_ms": 5.14,
+          "p95_ms": 5.727,
+          "mean_ms": 5.136
+        },
+        "parquet_tuned_usearch": {
+          "p50_ms": 4.376,
+          "p95_ms": 4.889,
+          "mean_ms": 4.393
+        }
+      }
+    }
+  }
+}

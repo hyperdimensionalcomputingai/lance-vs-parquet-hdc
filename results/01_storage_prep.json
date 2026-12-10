@@ -1,0 +1,155 @@
+{
+  "config": {
+    "num_rows": 119988,
+    "hv_dim": 8192,
+    "hv_dtype": "float16",
+    "compression": "zstd",
+    "random_seed": 42,
+    "lance_storage_version": "2.2",
+    "ivf_num_partitions": 256,
+    "ivf_num_sub_vectors": 512,
+    "parquet_tuned_page_bytes": 51200,
+    "parquet_tuned_row_group_size": 4096,
+    "usearch_connectivity": 16,
+    "usearch_expansion_add": 128,
+    "usearch_expansion_search": 64
+  },
+  "timings_s": {
+    "projection_f32_to_f16": 1.212,
+    "parquet_default_write": 20.925,
+    "parquet_tuned_write": 20.213,
+    "lance_write": 1.493,
+    "lance_ivf_pq_build": 133.379,
+    "usearch_hnsw_build": 76.648,
+    "lance_csr_build": 0.117
+  },
+  "disk_bytes": {
+    "parquet_default_data": 1861977281,
+    "parquet_tuned_data": 1866259175,
+    "usearch_sidecar_index": 1983709720,
+    "parquet_default_plus_usearch": 3845687001,
+    "parquet_tuned_plus_usearch": 3849968895,
+    "lance_data_only": 1996906847,
+    "lance_ivf_pq_index": 70089001,
+    "lance_total_with_index": 2066995848
+  },
+  "graph_tables": {
+    "Winery": {
+      "rows": 16757,
+      "lance_bytes": 160088,
+      "parquet_bytes": 205613
+    },
+    "PRODUCED_BY": {
+      "rows": 119988,
+      "lance_bytes": 325871,
+      "parquet_bytes": 604812
+    },
+    "Variety": {
+      "rows": 707,
+      "lance_bytes": 7889,
+      "parquet_bytes": 8570
+    },
+    "OF_VARIETY": {
+      "rows": 119987,
+      "lance_bytes": 180801,
+      "parquet_bytes": 479462
+    },
+    "Taster": {
+      "rows": 19,
+      "lance_bytes": 2161,
+      "parquet_bytes": 1377
+    },
+    "TASTED_BY": {
+      "rows": 95071,
+      "lance_bytes": 129731,
+      "parquet_bytes": 332412
+    }
+  },
+  "csr_stats": {
+    "OF_VARIETY": {
+      "edges": 119987,
+      "delta_edges": 0,
+      "tombstones": 0,
+      "unindexed_edges": 0,
+      "update": "build",
+      "version": 1,
+      "base_version": 1,
+      "build_ms": 17.228875000000002,
+      "store_error": null
+    },
+    "TASTED_BY": {
+      "edges": 95071,
+      "delta_edges": 0,
+      "tombstones": 0,
+      "unindexed_edges": 0,
+      "update": "build",
+      "version": 1,
+      "base_version": 1,
+      "build_ms": 5.804875,
+      "store_error": null
+    },
+    "PRODUCED_BY": {
+      "edges": 119988,
+      "delta_edges": 0,
+      "tombstones": 0,
+      "unindexed_edges": 0,
+      "update": "build",
+      "version": 1,
+      "base_version": 1,
+      "build_ms": 6.622417,
+      "store_error": null
+    }
+  },
+  "query_row_indices": [
+    48275,
+    61564,
+    54027,
+    10704,
+    93396,
+    116468,
+    77240,
+    84049,
+    33204,
+    53475,
+    42536,
+    81341,
+    51937,
+    8149,
+    94291,
+    63150,
+    60021,
+    90955,
+    24165,
+    100733,
+    66534,
+    98703,
+    19824,
+    83646,
+    106522,
+    107162,
+    52639,
+    11053,
+    102983,
+    111176,
+    75785,
+    78509,
+    88254,
+    54041,
+    117025,
+    86063,
+    7656,
+    91300,
+    53195,
+    102973,
+    65433,
+    27261,
+    10308,
+    93759,
+    92828,
+    21898,
+    44480,
+    15367,
+    11296,
+    99295
+  ]
+}
