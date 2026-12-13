@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "num_runs": 15,
+    "num_warmup": 3,
+    "materialization": "pyarrow.Table",
+    "lance_version": "15.0.0"
+  },
+  "queries": {
+    "Q1_agg_country": {
+      "lance_datafusion": {
+        "p50_ms": 2.117,
+        "p95_ms": 2.779,
+        "mean_ms": 2.217
+      },
+      "duckdb_lance": {
+        "p50_ms": 2.895,
+        "p95_ms": 3.445,
+        "mean_ms": 3.021
+      },
+      "duckdb_parquet_default": {
+        "p50_ms": 2.055,
+        "p95_ms": 2.294,
+        "mean_ms": 2.079
+      },
+      "duckdb_parquet_tuned": {
+        "p50_ms": 2.251,
+        "p95_ms": 2.446,
+        "mean_ms": 2.284
+      },
+      "result_rows": 15
+    },
+    "Q2_selective_filter": {
+      "lance_datafusion": {
+        "p50_ms": 4.905,
+        "p95_ms": 5.663,
+        "mean_ms": 5.003
+      },
+      "duckdb_lance": {
+        "p50_ms": 5.094,
+        "p95_ms": 5.674,
+        "mean_ms": 5.165
+      },
+      "duckdb_parquet_default": {
+        "p50_ms": 8.395,
+        "p95_ms": 9.265,
+        "mean_ms": 8.537
+      },
+      "duckdb_parquet_tuned": {
+        "p50_ms": 3.868,
+        "p95_ms": 6.01,
+        "mean_ms": 4.084
+      },
+      "result_rows": 50
+    },
+    "Q3_variety_stats": {
+      "lance_datafusion": {
+        "p50_ms": 2.498,
+        "p95_ms": 3.17,
+        "mean_ms": 2.603
+      },
+      "duckdb_lance": {
+        "p50_ms": 4.946,
+        "p95_ms": 5.263,
+        "mean_ms": 4.95
+      },
+      "duckdb_parquet_default": {
+        "p50_ms": 2.698,
+        "p95_ms": 2.852,
+        "mean_ms": 2.71
+      },
+      "duckdb_parquet_tuned": {
+        "p50_ms": 2.681,
+        "p95_ms": 2.949,
+        "mean_ms": 2.721
+      },
+      "result_rows": 20
+    },
+    "Q4_old_world_vintage": {
+      "lance_datafusion": {
+        "p50_ms": 2.896,
+        "p95_ms": 3.145,
+        "mean_ms": 2.899
+      },
+      "duckdb_lance": {
+        "p50_ms": 2.908,
+        "p95_ms": 3.154,
+        "mean_ms": 2.909
+      },
+      "duckdb_parquet_default": {
+        "p50_ms": 2.467,
+        "p95_ms": 2.7,
+        "mean_ms": 2.498
+      },
+      "duckdb_parquet_tuned": {
+        "p50_ms": 2.346,
+        "p95_ms": 2.503,
+        "mean_ms": 2.359
+      },
+      "result_rows": 25
+    }
+  }
+}

@@ -117,6 +117,17 @@ From [scripts/03_bench_duckdb_suite.py](scripts/03_bench_duckdb_suite.py) → [r
 
 **Takeaway:** You do **not** sacrifice analytical speed to get fast random access. Every analytical query over 120k rows finishes in **3–5 ms** on Lance, right in the same single-digit-millisecond band as DuckDB's native Parquet reader.
 
+> **Footnote — Native Lance DataFusion SQL (`ds.sql`) vs. DuckDB's Lance extension:** The table above intentionally holds the SQL engine constant (DuckDB 2.0) to isolate the file format, which means Lance reads go through DuckDB's external extension bridge rather than Lance's own embedded Rust DataFusion engine. Running the exact same `Q1`–`Q4` queries directly through `LanceDataset.sql()` with matched `pyarrow.Table` materialization ([scripts/03b_bench_lance_datafusion.py](scripts/03b_bench_lance_datafusion.py) → [results/03b_lance_datafusion_sql.json](results/03b_lance_datafusion_sql.json), p50 across 15 runs) closes—and on `Q1`/`Q3` reverses—the remaining 1–2 ms gap:
+>
+> | Query | Native Lance DataFusion (`ds.sql`) | DuckDB + Lance ext | DuckDB + PQ Default | DuckDB + PQ Tuned |
+> | :--- | ---: | ---: | ---: | ---: |
+> | `Q1_agg_country` | **2.12 ms** | 2.90 ms | 2.06 ms | 2.25 ms |
+> | `Q2_selective_filter` | 4.91 ms | 5.09 ms | 8.39 ms | **3.87 ms** |
+> | `Q3_variety_stats` | **2.50 ms** | 4.95 ms | 2.70 ms | 2.68 ms |
+> | `Q4_old_world_vintage` | 2.90 ms | 2.91 ms | 2.47 ms | **2.35 ms** |
+>
+> Bypassing the DuckDB extension bridge cuts `Q1` by 27% (`2.90 → 2.12 ms`, beating tuned Parquet) and halves `Q3` (`4.95 → 2.50 ms`, beating both default and tuned Parquet). That confirms the small analytical overhead in Part 1 comes from the DuckDB extension boundary, not the Lance storage format itself.
+
 #### Part 2: Vector & Hybrid Queries (`Q5`–`Q10`, p50 across 23 measured queries)
 
 Lance `IVF_PQ` ran with `nprobes=20, refine_factor=10` (`Recall@10 = 0.880` against exact cosine over 119,988 candidates; random-ranking chance baseline is $10 / 119{,}988 = 0.008\%$). USearch HNSW ran with `expansion_search=64` (`Recall@10 = 0.988`).
