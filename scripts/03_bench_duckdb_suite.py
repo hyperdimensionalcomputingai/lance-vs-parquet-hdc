@@ -243,7 +243,7 @@ def run_vector_and_hybrid_suite(query_indices: list[int]) -> dict[str, Any]:
         q6_entry[label] = summarize_ms(ms_list)
     results["queries"]["Q6_vec_top100_meta"] = q6_entry
 
-    # --- Q7: Vector Search top-20 + Full 8192-dim Hypervector Hydration (for HDC rescoring) ---
+    # --- Q7: Vector Search top-20 + Fetch Full 8192-dim Hypervectors (for HDC rescoring) ---
     lance_q7_ms: list[float] = []
     for qi, qlist in enumerate(q_vecs_f32_lists):
         t0 = time.perf_counter()

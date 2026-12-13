@@ -23,9 +23,9 @@ Lance emerges as the better option (compared to anything built on top of Parquet
 
 - **14× faster writes & nearly half the total disk footprint (all Zstd-compressed):** Writing 119,988 × 8,192 `float16` hypervectors took **1.49 s** in Lance v2.2 vs. **20.2–20.9 s** in Parquet. Including the vector index, Lance + native `IVF_PQ` uses **2.07 GB** total (`1.997 GB` data + `70.1 MB` index), whereas Parquet + USearch HNSW uses **3.85 GB** (`1.862 GB` data + `1.984 GB` sidecar) because a sidecar HNSW index must duplicate all raw vectors.
 - **23×–208× faster wide hypervector random `take`—even against tuned Parquet:** Fetching $k \in \{10, 100, 1000\}$ random 8,192-dim hypervectors takes **0.82 ms / 3.81 ms / 23.81 ms** in Lance vs. **170.4 ms / 479.6 ms / 556.6 ms** in Onehouse-style tuned Parquet read by DuckDB (and **2,507–2,620 ms** in default Parquet).
-- **Competitive analytical SQL, decisive wins on vector hydration & filtered hybrid search:** DuckDB over Lance runs pure analytical SQL in **3.2–5.4 ms** (right alongside DuckDB over Parquet at **1.9–9.0 ms**). When a vector query hydrates the full 8,192-dim hypervector for HDC rescoring (`Q7`), Lance is **10.2× faster** than tuned Parquet + USearch (`25.4 ms` vs. `259.0 ms`) and **99× faster** than default Parquet + USearch (`2,512 ms`). On selective filtered hybrid search (`Q8`), Lance's single-query `prefilter=true` returns **10/10** matches in **23.7 ms**, while a 20× USearch over-fetch (`k=200`) still under-returns at **5.4/10** matches on average.
+- **Competitive analytical SQL, decisive wins on fetching full hypervectors & filtered hybrid search:** DuckDB over Lance runs pure analytical SQL in **3.2–5.4 ms** (right alongside DuckDB over Parquet at **1.9–9.0 ms**). When a vector query fetches the full 8,192-dim hypervectors back off disk for HDC rescoring (`Q7`), Lance is **10.2× faster** than Tuned Parquet + USearch (`25.4 ms` vs. `259.0 ms`) and **99× faster** than Default Parquet + USearch (`2,512 ms`). On selective filtered hybrid search (`Q8`), Lance's single-query `prefilter=true` returns **10/10** matches in **23.7 ms**, while a 20× USearch over-fetch (`k=200`) still under-returns at **5.4/10** matches on average.
 - **1.9×–4.6× faster multi-hop graph queries on the exact same table:** Using `lance-csr` directly over the same `Wine.lance` table (zero ETL, zero data duplication) beats DuckDB + Parquet SQL joins by **4.60×** on 2-hop sibling wine lookups (`2.66 ms` vs. `12.21 ms`), **4.08×** on 2-hop winery-to-variety traversal (`1.34 ms` vs. `5.45 ms`), and **1.90×** on 4-hop co-varietal winery discovery (`10.87 ms` vs. `20.66 ms`), with verified exact row-count parity on all three queries.
-- **Honest tradeoff:** For *metadata-only* vector queries (no hypervector hydration, no selective SQL pre-filter) on 120k rows, an mmap'd 1.98 GB USearch HNSW sidecar is faster (`4.5–9.3 ms`) than Lance's 70 MB disk-based `IVF_PQ` index (`24–41 ms`). The price of that speed is 28× larger index storage, manual ID synchronization, under-returning filtered queries, and a 10×–99× latency cliff whenever you actually need the hypervectors back.
+- **Honest tradeoff:** For *metadata-only* vector queries (without fetching raw hypervectors or applying selective SQL pre-filters) on 120k rows, an mmap'd 1.98 GB USearch HNSW sidecar is faster (`4.5–9.3 ms`) than Lance's 70 MB disk-based `IVF_PQ` index (`24–41 ms`). The price of that speed is 28× larger index storage, manual ID synchronization, under-returning filtered queries, and a 10×–99× latency cliff whenever you actually need the hypervectors back.
 
 ---
 
@@ -74,7 +74,7 @@ From [scripts/01_prepare_data.py](scripts/01_prepare_data.py) → [results/01_st
 
 ### Benchmark A: Wide FSL Random `take` + TorchHD Compute
 
-**Workload:** Given $k \in \{10, 100, 1000\}$ random row indices (simulating post-index hydration for HDC algebraic operations), fetch `row_idx`, `wine_id`, `title`, `country`, `points`, `price`, and `hv` (8,192 `float16` values), cast `hv` to `torch.float32`, and run a real TorchHD step (`torchhd.bind(hvs, role)` followed by `torchhd.cosine_similarity` against a query vector).
+**Workload:** Given $k \in \{10, 100, 1000\}$ random row indices (simulating fetching full candidate hypervectors off disk after an index lookup for HDC algebraic operations), fetch `row_idx`, `wine_id`, `title`, `country`, `points`, `price`, and `hv` (8,192 `float16` values), cast `hv` to `torch.float32`, and run a real TorchHD step (`torchhd.bind(hvs, role)` followed by `torchhd.cosine_similarity` against a query vector).
 
 From [scripts/02_bench_fsl_take.py](scripts/02_bench_fsl_take.py) → [results/02_fsl_take.json](results/02_fsl_take.json) (5 measured trials after 1 warmup):
 
@@ -136,7 +136,7 @@ Lance `IVF_PQ` ran with `nprobes=20, refine_factor=10` (`Recall@10 = 0.880` agai
 | :--- | :--- | ---: | ---: | ---: |
 | `Q5_vec_top10_meta` | Top-10 ANN + metadata (`title`, `country`, `points`, `price`) | 24.89 ms | 85.69 ms | **4.53 ms** |
 | `Q6_vec_top100_meta` | Top-100 ANN + metadata | 41.28 ms | 30.60 ms | **6.89 ms** |
-| **`Q7_vec_top20_hydrate_hv`** | **Top-20 ANN + hydrate full 8,192-dim `hv` for HDC ops** | **25.40 ms** | 2,512.11 ms (**99× slower**) | 259.04 ms (**10.2× slower**) |
+| **`Q7_vec_top20_hydrate_hv`** | **Top-20 ANN + fetch full 8,192-dim `hv` for HDC ops** | **25.40 ms** | 2,512.11 ms (**99× slower**) | 259.04 ms (**10.2× slower**) |
 | **`Q8_hybrid_france_price_le_50`** | **Top-10 ANN `WHERE country='France' AND price<=50`** | **23.68 ms (`10.0/10` rows)** | 59.96 ms (`5.4/10` rows) | 9.33 ms (`5.4/10` rows) |
 | **`Q9_hybrid_90plus_vintage2012`** | **Top-10 ANN `WHERE is_90_plus AND vintage>=2012`** | **23.71 ms (`10.0/10` rows)** | 14.75 ms (`9.64/10` rows) | 8.89 ms (`9.64/10` rows) |
 | `Q10_vec_top50_agg_country` | Top-50 ANN feeding SQL `GROUP BY country` | 33.43 ms | 5.14 ms | **4.38 ms** |
@@ -163,7 +163,7 @@ matches = usearch_index.search(query_hv_f16, 200)
 dist_map = {int(k): float(d) for k, d in zip(matches.keys, matches.distances)}
 key_str = ", ".join(str(k) for k in dist_map)
 
-# 2. Hydrate & post-filter in DuckDB over Parquet
+# 2. Fetch metadata & post-filter in DuckDB over Parquet
 rows = con.execute(f"""
     SELECT row_idx, wine_id, title, country, price, points
     FROM read_parquet('wines_tuned.parquet')

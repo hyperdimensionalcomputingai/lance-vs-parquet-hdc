@@ -23,7 +23,7 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 | **Total disk footprint (data + vector index)** | **2.07 GB** (`70 MB` idx) | 3.85 GB (`1.98 GB` idx) | 3.85 GB (`1.98 GB` idx) |
 | **Random `take` ($k = 10$, 8,192-d HV)** | **0.82 ms** | 170.42 ms (`208×` slower) | 2,507.33 ms (`3,058×` slower) |
 | **Analytical SQL (`Q1`–`Q4` in DuckDB)** | **3.2–5.4 ms** | 1.9–4.0 ms | 2.0–9.0 ms |
-| **Vector top-20 + 8,192-d HV hydration (`Q7`)** | **25.40 ms** | 259.04 ms (`10.2×` slower) | 2,512.11 ms (`99×` slower) |
+| **Vector top-20 + fetch full 8,192-d HV (`Q7`)** | **25.40 ms** | 259.04 ms (`10.2×` slower) | 2,512.11 ms (`99×` slower) |
 | **Filtered hybrid search (`Q8`, `France`, $\le$ \$50)** | **23.68 ms (`10/10` rows)** | 9.33 ms (`5.4/10` rows*) | 59.96 ms (`5.4/10` rows*) |
 | **2-hop graph traversal (`G1`, sibling wines)** | **2.66 ms** (`lance-csr`) | — | 12.21 ms (`4.6×` slower, SQL join) |
 

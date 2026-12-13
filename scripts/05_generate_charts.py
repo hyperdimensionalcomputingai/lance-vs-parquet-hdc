@@ -385,7 +385,7 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     vq_labels = [
         "Q5\nTop-10\n(meta)",
         "Q6\nTop-100\n(meta)",
-        "Q7\nTop-20 +\n8192-d HV",
+        "Q7\nTop-20 +\nfull 8192-d HV",
         "Q8\nHybrid\nFrance≤$50",
         "Q9\nHybrid\n90+ ≥2012",
         "Q10\nTop-50 →\nGROUP BY",
@@ -426,7 +426,7 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     ax.legend(loc="upper right", fontsize=11.0)
 
     ax.annotate(
-        "10×–99× faster\nHV hydration",
+        "10×–99× faster\nfetching full HVs",
         xy=(2 - w, 58),
         xytext=(0.88, 1200),
         fontsize=11.5,
