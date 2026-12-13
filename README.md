@@ -17,13 +17,13 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 
 ## Headline Results (119,988 Wines × 8,192-dim `float16`, Zstd)
 
-| Workload | Lance v2.2 (`IVF_PQ` + `lance-csr`) | Parquet Tuned (50 KiB pages + USearch) | Parquet Default (+ USearch) |
+| Workload | Lance v2.2 (`IVF_PQ` + `lance-csr`) | Tuned Parquet (50 KiB pages + USearch) | Default Parquet (+ USearch) |
 | :--- | ---: | ---: | ---: |
 | **Table write time** | **1.49 s** | 20.21 s | 20.93 s |
 | **Total disk footprint (data + vector index)** | **2.07 GB** (`70 MB` idx) | 3.85 GB (`1.98 GB` idx) | 3.85 GB (`1.98 GB` idx) |
 | **Random `take` ($k = 10$, 8,192-d HV)** | **0.82 ms** | 170.42 ms (`208×` slower) | 2,507.33 ms (`3,058×` slower) |
 | **Analytical SQL (`Q1`–`Q4` in DuckDB)** | **3.2–5.4 ms** | 1.9–4.0 ms | 2.0–9.0 ms |
-| **Vector top-20 + 8,192-d HV hydration (`Q7`)** | **25.40 ms** | 259.04 ms (`10.2×` slower) | 2,512.11 ms (`99×` slower) |
+| **Vector top-20 + fetch full 8,192-d HV (`Q7`)** | **25.40 ms** | 259.04 ms (`10.2×` slower) | 2,512.11 ms (`99×` slower) |
 | **Filtered hybrid search (`Q8`, `France`, $\le$ \$50)** | **23.68 ms (`10/10` rows)** | 9.33 ms (`5.4/10` rows*) | 59.96 ms (`5.4/10` rows*) |
 | **2-hop graph traversal (`G1`, sibling wines)** | **2.66 ms** (`lance-csr`) | — | 12.21 ms (`4.6×` slower, SQL join) |
 
@@ -46,12 +46,14 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 │   ├── 01_prepare_data.py            # Projects 8,192-d HVs, writes Lance/Parquet, builds IVF_PQ/USearch/CSR
 │   ├── 02_bench_fsl_take.py          # Benchmark A: wide FSL random take + TorchHD compute
 │   ├── 03_bench_duckdb_suite.py      # Benchmark B: 10-query analytical + vector/hybrid DuckDB suite
+│   ├── 03b_bench_lance_datafusion.py # Analytical Q1-Q4 footnote: native Lance DataFusion SQL vs DuckDB
 │   ├── 04_bench_graph.py             # Benchmark C: multi-hop graph traversal (lance-csr vs DuckDB joins)
 │   └── 05_generate_charts.py         # Generates ggplot-style PNG charts in results/charts/
 └── results/
     ├── 01_storage_prep.json
     ├── 02_fsl_take.json
     ├── 03_duckdb_suite.json
+    ├── 03b_lance_datafusion_sql.json
     ├── 04_graph_traversal.json
     └── charts/                       # 300 DPI ggplot-style benchmark figures
 ```
@@ -107,11 +109,12 @@ uv run python scripts/01_prepare_data.py
 ```bash
 uv run python scripts/02_bench_fsl_take.py
 uv run python scripts/03_bench_duckdb_suite.py
+uv run python scripts/03b_bench_lance_datafusion.py
 uv run python scripts/04_bench_graph.py
 uv run python scripts/05_generate_charts.py
 ```
 
-Each script writes its raw measurements to `results/*.json`, and `05_generate_charts.py` renders all four charts to `results/charts/*.png`.
+Each script writes its raw measurements to `results/*.json`, and `05_generate_charts.py` renders all six standalone charts to `results/charts/*.png`.
 
 ### Code style
 

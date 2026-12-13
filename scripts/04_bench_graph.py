@@ -206,7 +206,7 @@ def main() -> None:
     for qname, entry in results["queries"].items():
         print(
             f"  {qname:28s} | lance-csr={entry['lance_csr']['p50_ms']:7.2f} ms | "
-            f"DuckDB+PQ={entry['duckdb_parquet_join']['p50_ms']:7.2f} ms | "
+            f"DuckDB+Parquet={entry['duckdb_parquet_join']['p50_ms']:7.2f} ms | "
             f"speedup={entry['speedup_p50']:.2f}x"
         )
 

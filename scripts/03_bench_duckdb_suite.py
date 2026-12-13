@@ -105,8 +105,8 @@ def run_analytical_suite() -> dict[str, Any]:
         out[qname]["result_rows"] = next(iter(row_counts.values()))
         print(
             f"  {qname:22s} | Lance={out[qname]['lance']['p50_ms']:6.2f} ms | "
-            f"PQ-def={out[qname]['parquet_default']['p50_ms']:6.2f} ms | "
-            f"PQ-tuned={out[qname]['parquet_tuned']['p50_ms']:6.2f} ms"
+            f"Default Parquet={out[qname]['parquet_default']['p50_ms']:6.2f} ms | "
+            f"Tuned Parquet={out[qname]['parquet_tuned']['p50_ms']:6.2f} ms"
         )
 
     con.close()
@@ -243,7 +243,7 @@ def run_vector_and_hybrid_suite(query_indices: list[int]) -> dict[str, Any]:
         q6_entry[label] = summarize_ms(ms_list)
     results["queries"]["Q6_vec_top100_meta"] = q6_entry
 
-    # --- Q7: Vector Search top-20 + Full 8192-dim Hypervector Hydration (for HDC rescoring) ---
+    # --- Q7: Vector Search top-20 + Fetch Full 8192-dim Hypervectors (for HDC rescoring) ---
     lance_q7_ms: list[float] = []
     for qi, qlist in enumerate(q_vecs_f32_lists):
         t0 = time.perf_counter()
@@ -452,7 +452,7 @@ def run_vector_and_hybrid_suite(query_indices: list[int]) -> dict[str, Any]:
             )
         print(
             f"  {qname:28s} | Lance={l_p50:6.2f} ms | "
-            f"PQ-def+US={d_p50:6.2f} ms | PQ-tun+US={t_p50:6.2f} ms{extra}"
+            f"Default Parquet+US={d_p50:6.2f} ms | Tuned Parquet+US={t_p50:6.2f} ms{extra}"
         )
 
     return results

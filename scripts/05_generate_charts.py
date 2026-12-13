@@ -69,8 +69,8 @@ def plot_write_time(prep: dict) -> Path:
 
     labels = [
         "Lance v2.2\n(Zstd)",
-        "Parquet Tuned\n(50 KiB pages, Zstd)",
-        "Parquet Default\n(Zstd)",
+        "Tuned Parquet\n(50 KiB pages, Zstd)",
+        "Default Parquet\n(Zstd)",
     ]
     times = [
         prep["timings_s"]["lance_write"],
@@ -140,8 +140,8 @@ def plot_disk_footprint(prep: dict) -> Path:
 
     labels = [
         "Lance v2.2\n+ IVF_PQ",
-        "Parquet Default\n+ USearch HNSW",
-        "Parquet Tuned\n+ USearch HNSW",
+        "Default Parquet\n+ USearch HNSW",
+        "Tuned Parquet\n+ USearch HNSW",
     ]
     data_gb = [
         prep["disk_bytes"]["lance_data_only"] / 1e9,
@@ -227,10 +227,10 @@ def plot_fsl_random_take(fsl: dict) -> Path:
     ks = ["k=10", "k=100", "k=1000"]
     series = [
         ("lance_take", "Lance v2.2 take()", C_LANCE),
-        ("parquet_tuned_duckdb_filter", "Parquet Tuned (DuckDB)", C_PQ_TUNED),
-        ("parquet_default_duckdb_filter", "Parquet Default (DuckDB)", C_PQ_DEF),
-        ("parquet_tuned_pyarrow_take", "Parquet Tuned (PyArrow)", C_PQ_PA_TUN),
-        ("parquet_default_pyarrow_take", "Parquet Default (PyArrow)", C_PQ_PA_DEF),
+        ("parquet_tuned_duckdb_filter", "Tuned Parquet (DuckDB)", C_PQ_TUNED),
+        ("parquet_default_duckdb_filter", "Default Parquet (DuckDB)", C_PQ_DEF),
+        ("parquet_tuned_pyarrow_take", "Tuned Parquet (PyArrow)", C_PQ_PA_TUN),
+        ("parquet_default_pyarrow_take", "Default Parquet (PyArrow)", C_PQ_PA_DEF),
     ]
 
     x = np.arange(len(ks))
@@ -267,7 +267,10 @@ def plot_fsl_random_take(fsl: dict) -> Path:
     labels = []
     for k in ks:
         readers = fsl["benchmarks"][k]
-        ratio = readers["parquet_tuned_duckdb_filter"]["io_only"]["p50_ms"] / readers["lance_take"]["io_only"]["p50_ms"]
+        ratio = (
+            readers["parquet_tuned_duckdb_filter"]["io_only"]["p50_ms"]
+            / readers["lance_take"]["io_only"]["p50_ms"]
+        )
         labels.append(f"{k} rows\n({ratio:.0f}× vs. tuned DuckDB)")
     ax.set_xticklabels(labels, fontsize=12.0)
     ax.set_ylabel("Median I/O + decode latency (ms, log scale)")
@@ -315,8 +318,8 @@ def plot_duckdb_analytical(ddb: dict) -> Path:
     for (key, label, color), off in zip(
         [
             ("lance", "DuckDB + Lance v2.2", C_LANCE),
-            ("parquet_tuned", "DuckDB + Parquet Tuned", C_PQ_TUNED),
-            ("parquet_default", "DuckDB + Parquet Default", C_PQ_DEF),
+            ("parquet_tuned", "DuckDB + Tuned Parquet", C_PQ_TUNED),
+            ("parquet_default", "DuckDB + Default Parquet", C_PQ_DEF),
         ],
         [-w, 0.0, w],
     ):
@@ -382,7 +385,7 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     vq_labels = [
         "Q5\nTop-10\n(meta)",
         "Q6\nTop-100\n(meta)",
-        "Q7\nTop-20 +\n8192-d HV",
+        "Q7\nTop-20 +\nfull 8192-d HV",
         "Q8\nHybrid\nFrance≤$50",
         "Q9\nHybrid\n90+ ≥2012",
         "Q10\nTop-50 →\nGROUP BY",
@@ -393,8 +396,8 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     for (key, label, color), off in zip(
         [
             ("lance", "DuckDB + Lance (IVF_PQ, 70 MB)", C_LANCE),
-            ("parquet_tuned_usearch", "DuckDB + PQ Tuned + USearch (1.98 GB)", C_PQ_TUNED),
-            ("parquet_default_usearch", "DuckDB + PQ Default + USearch (1.98 GB)", C_PQ_DEF),
+            ("parquet_tuned_usearch", "DuckDB + Tuned Parquet + USearch (1.98 GB)", C_PQ_TUNED),
+            ("parquet_default_usearch", "DuckDB + Default Parquet + USearch (1.98 GB)", C_PQ_DEF),
         ],
         [-w, 0.0, w],
     ):
@@ -423,7 +426,7 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     ax.legend(loc="upper right", fontsize=11.0)
 
     ax.annotate(
-        "10×–99× faster\nHV hydration",
+        "10×–99× faster\nfetching full HVs",
         xy=(2 - w, 58),
         xytext=(0.88, 1200),
         fontsize=11.5,
