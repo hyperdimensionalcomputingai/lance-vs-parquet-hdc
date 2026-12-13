@@ -123,8 +123,8 @@ def main() -> None:
         print(
             f"  {qname:22s} | Lance DF={entry['lance_datafusion']['p50_ms']:5.2f} ms | "
             f"DDB+Lance={entry['duckdb_lance']['p50_ms']:5.2f} ms | "
-            f"DDB+PQ-def={entry['duckdb_parquet_default']['p50_ms']:5.2f} ms | "
-            f"DDB+PQ-tun={entry['duckdb_parquet_tuned']['p50_ms']:5.2f} ms"
+            f"DDB+Default Parquet={entry['duckdb_parquet_default']['p50_ms']:5.2f} ms | "
+            f"DDB+Tuned Parquet={entry['duckdb_parquet_tuned']['p50_ms']:5.2f} ms"
         )
 
     con.close()

@@ -108,7 +108,7 @@ From [scripts/03_bench_duckdb_suite.py](scripts/03_bench_duckdb_suite.py) → [r
 
 #### Part 1: Analytical SQL Queries (`Q1`–`Q4`, p50 across 10 runs)
 
-| Query | Description | DuckDB + Lance | DuckDB + PQ Default | DuckDB + PQ Tuned |
+| Query | Description | DuckDB + Lance | DuckDB + Default Parquet | DuckDB + Tuned Parquet |
 | :--- | :--- | ---: | ---: | ---: |
 | `Q1_agg_country` | `GROUP BY country`, counts + avg points/price (top 15) | 3.27 ms | 2.04 ms | 1.87 ms |
 | `Q2_selective_filter` | `country='France' AND points>=93 AND price<=60` (top 50) | **5.36 ms** | 9.03 ms | 3.98 ms |
@@ -119,7 +119,7 @@ From [scripts/03_bench_duckdb_suite.py](scripts/03_bench_duckdb_suite.py) → [r
 
 > **Footnote — Native Lance DataFusion SQL (`ds.sql`) vs. DuckDB's Lance extension:** The table above intentionally holds the SQL engine constant (DuckDB 2.0) to isolate the file format, which means Lance reads go through DuckDB's external extension bridge rather than Lance's own embedded Rust DataFusion engine. Running the exact same `Q1`–`Q4` queries directly through `LanceDataset.sql()` with matched `pyarrow.Table` materialization ([scripts/03b_bench_lance_datafusion.py](scripts/03b_bench_lance_datafusion.py) → [results/03b_lance_datafusion_sql.json](results/03b_lance_datafusion_sql.json), p50 across 15 runs) closes—and on `Q1`/`Q3` reverses—the remaining 1–2 ms gap:
 >
-> | Query | Native Lance DataFusion (`ds.sql`) | DuckDB + Lance ext | DuckDB + PQ Default | DuckDB + PQ Tuned |
+> | Query | Native Lance DataFusion (`ds.sql`) | DuckDB + Lance ext | DuckDB + Default Parquet | DuckDB + Tuned Parquet |
 > | :--- | ---: | ---: | ---: | ---: |
 > | `Q1_agg_country` | **2.12 ms** | 2.90 ms | 2.06 ms | 2.25 ms |
 > | `Q2_selective_filter` | 4.91 ms | 5.09 ms | 8.39 ms | **3.87 ms** |
@@ -132,7 +132,7 @@ From [scripts/03_bench_duckdb_suite.py](scripts/03_bench_duckdb_suite.py) → [r
 
 Lance `IVF_PQ` ran with `nprobes=20, refine_factor=10` (`Recall@10 = 0.880` against exact cosine over 119,988 candidates; random-ranking chance baseline is $10 / 119{,}988 = 0.008\%$). USearch HNSW ran with `expansion_search=64` (`Recall@10 = 0.988`).
 
-| Query | Description | DuckDB + Lance (`IVF_PQ`, 70 MB) | DuckDB + PQ Default + USearch (1.98 GB) | DuckDB + PQ Tuned + USearch (1.98 GB) |
+| Query | Description | DuckDB + Lance (`IVF_PQ`, 70 MB) | DuckDB + Default Parquet + USearch (1.98 GB) | DuckDB + Tuned Parquet + USearch (1.98 GB) |
 | :--- | :--- | ---: | ---: | ---: |
 | `Q5_vec_top10_meta` | Top-10 ANN + metadata (`title`, `country`, `points`, `price`) | 24.89 ms | 85.69 ms | **4.53 ms** |
 | `Q6_vec_top100_meta` | Top-100 ANN + metadata | 41.28 ms | 30.60 ms | **6.89 ms** |

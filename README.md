@@ -17,7 +17,7 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 
 ## Headline Results (119,988 Wines × 8,192-dim `float16`, Zstd)
 
-| Workload | Lance v2.2 (`IVF_PQ` + `lance-csr`) | Parquet Tuned (50 KiB pages + USearch) | Parquet Default (+ USearch) |
+| Workload | Lance v2.2 (`IVF_PQ` + `lance-csr`) | Tuned Parquet (50 KiB pages + USearch) | Default Parquet (+ USearch) |
 | :--- | ---: | ---: | ---: |
 | **Table write time** | **1.49 s** | 20.21 s | 20.93 s |
 | **Total disk footprint (data + vector index)** | **2.07 GB** (`70 MB` idx) | 3.85 GB (`1.98 GB` idx) | 3.85 GB (`1.98 GB` idx) |
