@@ -23,9 +23,9 @@ Lance emerges as the better option (compared to anything built on top of Parquet
 
 - **14× faster writes & nearly half the total disk footprint (all Zstd-compressed):** Writing 119,988 × 8,192 `float16` hypervectors took **1.49 s** in Lance v2.2 vs. **20.2–20.9 s** in Parquet. Including the vector index, Lance + native `IVF_PQ` uses **2.07 GB** total (`1.997 GB` data + `70.1 MB` index), whereas Parquet + USearch HNSW uses **3.85 GB** (`1.862 GB` data + `1.984 GB` sidecar) because a sidecar HNSW index must duplicate all raw vectors.
 - **23×–208× faster wide hypervector random `take`—even against tuned Parquet:** Fetching $k \in \{10, 100, 1000\}$ random 8,192-dim hypervectors takes **0.82 ms / 3.81 ms / 23.81 ms** in Lance vs. **170.4 ms / 479.6 ms / 556.6 ms** in Onehouse-style tuned Parquet read by DuckDB (and **2,507–2,620 ms** in default Parquet).
-- **Competitive analytical SQL, decisive wins on fetching full hypervectors & filtered hybrid search:** DuckDB over Lance runs pure analytical SQL in **3.2–5.4 ms** (right alongside DuckDB over Parquet at **1.9–9.0 ms**). When a vector query fetches the full 8,192-dim hypervectors back off disk for HDC rescoring (`Q7`), Lance is **10.2× faster** than Tuned Parquet + USearch (`25.4 ms` vs. `259.0 ms`) and **99× faster** than Default Parquet + USearch (`2,512 ms`). On selective filtered hybrid search (`Q8`), Lance's single-query `prefilter=true` returns **10/10** matches in **23.7 ms**, while a 20× USearch over-fetch (`k=200`) still under-returns at **5.4/10** matches on average.
-- **1.9×–4.6× faster multi-hop graph queries on the exact same table:** Using `lance-csr` directly over the same `Wine.lance` table (zero ETL, zero data duplication) beats DuckDB + Parquet SQL joins by **4.60×** on 2-hop sibling wine lookups (`2.66 ms` vs. `12.21 ms`), **4.08×** on 2-hop winery-to-variety traversal (`1.34 ms` vs. `5.45 ms`), and **1.90×** on 4-hop co-varietal winery discovery (`10.87 ms` vs. `20.66 ms`), with verified exact row-count parity on all three queries.
-- **Honest tradeoff:** For *metadata-only* vector queries (without fetching raw hypervectors or applying selective SQL pre-filters) on 120k rows, an mmap'd 1.98 GB USearch HNSW sidecar is faster (`4.5–9.3 ms`) than Lance's 70 MB disk-based `IVF_PQ` index (`24–41 ms`). The price of that speed is 28× larger index storage, manual ID synchronization, under-returning filtered queries, and a 10×–99× latency cliff whenever you actually need the hypervectors back.
+- **Competitive analytical SQL, nuance on fetching full hypervectors, and guaranteed filtered hybrid search:** DuckDB over Lance runs pure analytical SQL in **3.2–5.4 ms** (and native `LanceDataset.sql()` drops `Q1`/`Q3` to **2.1–2.5 ms**, matching or beating DuckDB over Parquet). On `Q7` (top-20 vector search + full 8,192-dim hypervectors), Lance (`24.6 ms`) is **10×–99× faster** when Parquet must supply the vectors (`235–2,512 ms`); however, because the 1.98 GB FP16 USearch HNSW index already stores a full copy of every vector, reading them directly via `u_idx.get(keys)` + metadata-only from Tuned Parquet drops USearch to **`6.11 ms`** (**4.0× faster** than Lance at `0.980` vs. `0.888` Recall@20) at the cost of nearly doubling total storage (`3.85 GB` vs. `2.07 GB`). On selective filtered hybrid search (`Q8`), Lance's single-query `prefilter=true` returns **10/10** matches in **23.7 ms**, while a 20× USearch over-fetch (`k=200`) still under-returns at **5.4/10** matches on average.
+- **Multi-hop graph queries on the exact same table (`lance-csr 0.19.2`):** Over Parquet views (zero preloading), `lance-csr 0.19.2` is **2.65×–7.05× faster** across `G1`–`G3`. Once DuckDB materializes only the required join columns in memory (`22.2 ms` load, excluding the 2 GB `hv` column), warm latencies converge to **`0.56×–1.17×`**: in-memory DuckDB leads `G1` (`0.90 ms` vs. `1.61 ms`), while `lance-csr 0.19.2` leads `G2` (`0.90 ms` vs. `1.05 ms`) and `G3` (`7.43 ms` vs. `8.67 ms`) with faster persisted load (`8.6 ms` vs. `22.2 ms`) and `111 MiB` lower peak RSS (`349 MiB` vs. `460 MiB`), querying the shared `Wine.lance` table directly with exact row-by-row parity across all queries.
+- **Honest tradeoff:** If you are willing to store a second 1.98 GB copy of all FP16 vectors in an mmap'd USearch HNSW index and manage manual ID sync, USearch beats Lance's 70 MB `IVF_PQ` index on unfiltered top-$k$ queries—even when fetching full vectors via `u_idx.get(keys)` (`6.11 ms` vs. `24.57 ms`). Lance wins cleanly on single-copy storage (`2.07 GB` vs. `3.85 GB`), 14× faster writes, arbitrary/unindexed random `take()` (`0.82 ms` vs. `170–2,507 ms`), guaranteed pre-filtered hybrid search (`10/10` vs. `5.4/10`), and single-table graph traversal without ETL.
 
 ---
 
@@ -35,7 +35,7 @@ Lance emerges as the better option (compared to anything built on top of Parquet
 
 - **Source data:** 119,988 rows from `winemag` (18 typed columns: `wine_id`, `title`, `description`, `country`, `province`, `region_1`, `variety`, `winery`, `designation`, `taster_name`, `points`, `price`, `log_price`, `vintage`, `is_nv`, `has_designation`, `is_old_world`, `is_90_plus`, plus a contiguous `row_idx`).
 - **Hypervector construction:** Precomputed 768-dim Nomic text embeddings (`nomic-ai/nomic-embed-text-v1.5-Q`, `float32`) projected into $D = 8{,}192$ dimensions via a single fixed, seeded Rademacher matrix (entries $\pm 1$, scaled by $1/\sqrt{768}$, seed `42`), L2-normalized in `float32`, and cast to `float16` at the storage write boundary as an Arrow `FixedSizeList(float16, 8192)` column (`hv`, 16 KiB uncompressed per row).
-- **Software stack:** Python `3.14.9`, `pylance 15.0.0`, `duckdb 2.0.1` (with the official `lance` extension), `usearch 2.26.6`, `lance-csr 0.17.0`, `pyarrow 26.0.1`, `polars 2.2.0`, `torch 2.15.0`, `torch-hd 5.8.4`. All measurements ran locally on Apple Silicon (macOS).
+- **Software stack:** Python `3.14.9`, `pylance 15.0.0`, `duckdb 2.0.1` (with the official `lance` extension), `usearch 2.26.6`, `lance-csr 0.19.2`, `pyarrow 26.0.1`, `polars 2.2.0`, `torch 2.15.0`, `torch-hd 5.8.4`. All measurements ran locally on Apple M5 (24 GB RAM, macOS 27.2.1).
 
 ### Storage Layouts Compared (Fair Zstd Compression Across All Formats)
 
@@ -141,6 +141,18 @@ Lance `IVF_PQ` ran with `nprobes=20, refine_factor=10` (`Recall@10 = 0.880` agai
 | **`Q9_hybrid_90plus_vintage2012`** | **Top-10 ANN `WHERE is_90_plus AND vintage>=2012`** | **23.71 ms (`10.0/10` rows)** | 14.75 ms (`9.64/10` rows) | 8.89 ms (`9.64/10` rows) |
 | `Q10_vec_top50_agg_country` | Top-50 ANN feeding SQL `GROUP BY country` | 33.43 ms | 5.14 ms | **4.38 ms** |
 
+#### Q7 Follow-Up: Reading Vectors Directly from the FP16 USearch Index
+
+Because the 1.98 GB FP16 USearch HNSW index already stores a full copy of every vector, a valid optimization on `Q7` is to read the 20 candidate vectors directly from USearch via `u_idx.get(keys)` and fetch only scalar metadata (`row_idx`, `wine_id`, `title`) from Tuned Parquet. From [scripts/06_bench_q7_index_fetch.py](scripts/06_bench_q7_index_fetch.py) → [results/06_q7_index_fetch.json](results/06_q7_index_fetch.json) (warm OS page cache, 23 measured queries after 2 warmups, identical candidate IDs for (a)/(b), aligned `FixedSizeList<float32>[8192]` output, bit-exact vector parity `max_abs_diff = 0.0`, exact brute-force cosine Recall@20):
+
+| Q7 Path (`k = 20`, 8,192-d FP16) | ANN-Only p50 / p95 | Fetch-Only p50 / p95 | Total p50 / p95 | Exact Recall@20 | Index Size |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Lance `IVF_PQ` (published single query)** | 23.85 / 24.41 ms | 0.88 / 0.96 ms *(via `take`)* | 24.57 / 24.94 ms | 0.888 | **70.1 MB** |
+| **USearch (a): vectors from Tuned Parquet** | 3.11 / 3.67 ms | 231.95 / 254.92 ms | 235.10 / 258.09 ms | 0.980 | 1,983.7 MB |
+| **USearch (b): vectors via `u_idx.get(keys)` + Parquet metadata** | 3.11 / 3.67 ms | **3.04 / 3.23 ms** | **6.11 / 6.78 ms** | **0.980** | 1,983.7 MB |
+
+**Takeaway:** Reading the duplicated FP16 vectors straight from USearch eliminates the Parquet fetch cliff (`235.1 ms` → `6.11 ms`) and beats Lance `IVF_PQ` by **4.0×** at higher Recall@20 (`0.980` vs. `0.888`). The real tradeoff on `Q7` is therefore **storage duplication vs. latency** (`3.85 GB` two-copy stack vs. `2.07 GB` single-copy Lance), whereas Parquet's structural random-access cliff still applies whenever vectors must be read from the table itself (e.g., Benchmark A arbitrary `take()`, compressed/ID-only external indexes, or fetching a non-indexed hypervector column).
+
 #### Sample Query Walkthrough: Why `Q8` Exposes the Sidecar Tax
 
 In **DuckDB + Lance**, a filtered hybrid query is a single declarative SQL statement with guaranteed pre-filtering:
@@ -179,19 +191,27 @@ rows = rows[:10]
 
 ---
 
-### Benchmark C: Multi-Hop Graph Traversal (`lance-csr` vs. DuckDB + Parquet Joins)
+### Benchmark C: Multi-Hop Graph Traversal (`lance-csr 0.19.2` vs. DuckDB Parquet Views & In-Memory Tables)
 
-**Workload:** Query the wine knowledge graph—`(Wine)-[:PRODUCED_BY]->(Winery)`, `(Wine)-[:OF_VARIETY]->(Variety)`, `(Wine)-[:TASTED_BY]->(Taster)`—directly over the **same `Wine.lance` table** using `lance-csr`'s persisted CSR adjacency index (`75.6 ms` cold load for 335k edges), compared against equivalent multi-hop SQL joins in DuckDB over Parquet.
+**Workload:** Query the wine knowledge graph—`(Wine)-[:PRODUCED_BY]->(Winery)`, `(Wine)-[:OF_VARIETY]->(Variety)`, `(Wine)-[:TASTED_BY]->(Taster)`—directly over the **same `Wine.lance` table** using `lance-csr 0.19.2`'s persisted CSR adjacency index, compared against equivalent multi-hop SQL joins in DuckDB over **both** (1) Parquet views and (2) **in-memory DuckDB tables** projecting only the required graph columns (`Wine(wine_id, title)`, `Winery`, `Variety`, `PRODUCED_BY`, `OF_VARIETY`, excluding the 2 GB `hv` column). Each engine runs in an isolated subprocess with matched `pyarrow.Table` output materialization so load time and peak RSS are uncontaminated.
 
-From [scripts/04_bench_graph.py](scripts/04_bench_graph.py) → [results/04_graph_traversal.json](results/04_graph_traversal.json) (25 seed entities after 3 warmup runs):
+From [scripts/07_bench_graph_materialized.py](scripts/07_bench_graph_materialized.py) → [results/07_graph_materialized.json](results/07_graph_materialized.json) (published seeds: 25 measured after 3 warmups for `G1`/`G2`, 15 measured after 3 warmups for `G3` with deterministic tie-breaker `ORDER BY shared_wines DESC, wy2.winery_name ASC LIMIT 20`):
 
-| Graph Query | Pattern | `lance-csr` p50 (p95) | DuckDB + Parquet SQL p50 (p95) | Speedup (p50) |
-| :--- | :--- | ---: | ---: | ---: |
-| `G1_2hop_sibling_wines` | `(w1:Wine)-[:PRODUCED_BY]->(wy)<-[:PRODUCED_BY]-(w2:Wine)` | **2.66 ms** (`4.53 ms`) | 12.21 ms (`15.34 ms`) | **4.60×** |
-| `G2_2hop_winery_varieties` | `(wy:Winery)<-[:PRODUCED_BY]-(w:Wine)-[:OF_VARIETY]->(v:Variety)` | **1.34 ms** (`1.57 ms`) | 5.45 ms (`5.60 ms`) | **4.08×** |
-| `G3_4hop_covarietal_wineries` | 4-hop `Winery ← Wine → Variety ← Wine → Peer Winery` (top 20) | **10.87 ms** (`30.42 ms`) | 20.66 ms (`51.42 ms`) | **1.90×** |
+| Engine | Setup / Load Time | Peak Process RSS | Notes |
+| :--- | ---: | ---: | :--- |
+| **DuckDB + Parquet Views** | 5.58 ms *(view setup)* | 446.3 MiB | Re-reads Parquet columns on every query |
+| **DuckDB In-Memory Tables** | 22.19 ms *(load lean cols)* | 459.9 MiB | Copies required graph columns into DuckDB RAM |
+| **`lance-csr 0.19.2` (persisted CSR)** | **8.61 ms** *(load; 27.8 ms build)* | **348.6 MiB** | Queries shared `Wine.lance` directly, zero ETL |
 
-*(Exact row-count parity between `lance-csr` and DuckDB SQL was verified across all seeds on `G1`, `G2`, and `G3`.)*
+| Graph Query | DuckDB Parquet Views p50 (p95) | DuckDB In-Memory p50 (p95) | `lance-csr 0.19.2` p50 (p95) | vs. Views | vs. In-Memory |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `G1_2hop_sibling_wines` | 11.34 ms (`11.89 ms`) | **0.90 ms** (`1.05 ms`) | 1.61 ms (`2.98 ms`) | **7.05×** | 0.56× |
+| `G2_2hop_winery_varieties` | 5.27 ms (`5.51 ms`) | 1.05 ms (`1.16 ms`) | **0.90 ms** (`0.95 ms`) | **5.84×** | **1.16×** |
+| `G3_4hop_covarietal_wineries` | 19.71 ms (`58.50 ms`) | 8.67 ms (`38.09 ms`) | **7.43 ms** (`28.95 ms`) | **2.65×** | **1.17×** |
+
+*(Exact row-by-row tuple parity across all three engines was verified on `G1` [1,201 rows], `G2` [164 rows], untruncated `G3` [88,197 rows before applying `LIMIT 20`], and limited `G3` [360 rows].)*
+
+**Takeaway:** Most of the `2.65×–7.05×` gap against Parquet views comes from DuckDB re-reading Parquet on every query. Once DuckDB preloads the lean graph columns into memory (`22.2 ms`), warm query latency narrows to **`0.56×–1.17×`**: DuckDB in-memory is faster on `G1` (`0.90 ms` vs. `1.61 ms`), while `lance-csr 0.19.2` leads on `G2` (`1.16×`) and `G3` (`1.17×`) while loading its persisted CSR faster (`8.6 ms` vs. `22.2 ms`) and using `111 MiB` less peak RSS (`348.6 MiB` vs. `459.9 MiB`).
 
 #### Sample Query Walkthrough (`G1`: 2-Hop Sibling Wines)
 
@@ -235,5 +255,9 @@ uv sync
 uv run python scripts/01_prepare_data.py
 uv run python scripts/02_bench_fsl_take.py
 uv run python scripts/03_bench_duckdb_suite.py
+uv run python scripts/03b_bench_lance_datafusion.py
 uv run python scripts/04_bench_graph.py
+uv run python scripts/06_bench_q7_index_fetch.py
+uv run python scripts/07_bench_graph_materialized.py
+uv run python scripts/05_generate_charts.py
 ```

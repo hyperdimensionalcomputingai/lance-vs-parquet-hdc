@@ -426,10 +426,10 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     ax.legend(loc="upper right", fontsize=11.0)
 
     ax.annotate(
-        "10×–99× faster\nfetching full HVs",
+        "10×–99× faster vs. Parquet HV fetch\n(6.1 ms if read from 1.98 GB HNSW)",
         xy=(2 - w, 58),
-        xytext=(0.88, 1200),
-        fontsize=11.5,
+        xytext=(0.95, 1300),
+        fontsize=10.5,
         fontweight="bold",
         color=C_LANCE,
         ha="center",
@@ -471,10 +471,10 @@ def plot_duckdb_vector_hybrid(ddb: dict) -> Path:
     return out
 
 
-def plot_graph_traversal(graph: dict) -> Path:
-    """Chart 6: Multi-hop graph traversal (lance-csr vs DuckDB + Parquet SQL joins)."""
-    fig, ax = plt.subplots(figsize=(12.2, 5.8), dpi=300)
-    fig.subplots_adjust(top=0.79, bottom=0.17, left=0.28, right=0.95)
+def plot_graph_traversal(graph_mat: dict) -> Path:
+    """Chart 6: Multi-hop graph traversal (lance-csr 0.19.2 vs DuckDB in-mem vs Parquet views)."""
+    fig, ax = plt.subplots(figsize=(12.8, 6.2), dpi=300)
+    fig.subplots_adjust(top=0.79, bottom=0.16, left=0.27, right=0.95)
     apply_ggplot_theme(ax, grid_axis="x")
 
     g_keys = ["G1_2hop_sibling_wines", "G2_2hop_winery_varieties", "G3_4hop_covarietal_wineries"]
@@ -484,61 +484,82 @@ def plot_graph_traversal(graph: dict) -> Path:
         "G3: 4-hop co-varietal\npeer wineries (top 20)",
     ]
     y = np.arange(len(g_keys))[::-1]
-    h = 0.34
+    h = 0.25
 
-    csr_p50 = [graph["queries"][k]["lance_csr"]["p50_ms"] for k in g_keys]
-    ddb_p50 = [graph["queries"][k]["duckdb_parquet_join"]["p50_ms"] for k in g_keys]
-    speedups = [graph["queries"][k]["speedup_p50"] for k in g_keys]
+    csr_p50 = [graph_mat["queries"][k]["lance_csr"]["p50_ms"] for k in g_keys]
+    mem_p50 = [graph_mat["queries"][k]["duckdb_in_memory"]["p50_ms"] for k in g_keys]
+    view_p50 = [graph_mat["queries"][k]["duckdb_parquet_views"]["p50_ms"] for k in g_keys]
+    sp_mem = [graph_mat["queries"][k]["lance_csr_vs_in_memory_p50"] for k in g_keys]
 
     bars_csr = ax.barh(
-        y + h / 2,
+        y + h,
         csr_p50,
         height=h,
         color=C_LANCE,
         edgecolor="#FFFFFF",
-        linewidth=1.0,
-        label="lance-csr (OpenCypher on Wine.lance)",
+        linewidth=0.9,
+        label="lance-csr 0.19.2 (OpenCypher on Wine.lance, 349 MiB RSS)",
     )
-    bars_ddb = ax.barh(
-        y - h / 2,
-        ddb_p50,
+    bars_mem = ax.barh(
+        y,
+        mem_p50,
+        height=h,
+        color=C_PQ_TUNED,
+        edgecolor="#FFFFFF",
+        linewidth=0.9,
+        label="DuckDB In-Memory Tables (lean cols, 22 ms load, 460 MiB RSS)",
+    )
+    bars_view = ax.barh(
+        y - h,
+        view_p50,
         height=h,
         color=C_PQ_DEF,
         edgecolor="#FFFFFF",
-        linewidth=1.0,
-        label="DuckDB + Parquet (multi-hop SQL joins)",
+        linewidth=0.9,
+        label="DuckDB + Parquet Views (zero preload, 446 MiB RSS)",
     )
 
-    for bar, val, sp in zip(bars_csr, csr_p50, speedups):
+    for bar, val, sp in zip(bars_csr, csr_p50, sp_mem):
         ax.text(
-            val + 0.4,
+            val + 0.35,
             bar.get_y() + bar.get_height() / 2,
-            f"{val:.2f} ms  ({sp:.2f}× faster)",
+            f"{val:.2f} ms ({sp:.2f}× vs. in-mem)",
             va="center",
             ha="left",
-            fontsize=12.0,
+            fontsize=11.0,
             fontweight="bold",
             color=C_LANCE,
         )
-    for bar, val in zip(bars_ddb, ddb_p50):
+    for bar, val in zip(bars_mem, mem_p50):
         ax.text(
-            val + 0.4,
+            val + 0.35,
             bar.get_y() + bar.get_height() / 2,
             f"{val:.2f} ms",
             va="center",
             ha="left",
-            fontsize=11.8,
+            fontsize=10.8,
+            color=C_TEXT,
+        )
+    for bar, val in zip(bars_view, view_p50):
+        ax.text(
+            val + 0.35,
+            bar.get_y() + bar.get_height() / 2,
+            f"{val:.2f} ms",
+            va="center",
+            ha="left",
+            fontsize=10.8,
             color=C_TEXT,
         )
 
     ax.set_yticks(y)
     ax.set_yticklabels(g_labels, fontsize=12.0)
-    ax.set_xlim(0, max(ddb_p50) * 1.40)
-    ax.set_xlabel("Median query latency (ms, lower is better)")
-    ax.legend(loc="upper right", fontsize=11.5)
+    ax.set_xlim(0, max(view_p50) * 1.38)
+    ax.set_xlabel("Median warm query latency (ms, lower is better, Arrow output)")
+    ax.legend(loc="upper right", fontsize=10.6)
 
+    csr_load = graph_mat["setup_and_memory"]["lance_csr"]["csr_load_init_ms"]
     fig.suptitle(
-        "Multi-Hop Graph Traversal on the Same Wine Dataset (335k Edges)",
+        "Multi-Hop Graph Traversal: lance-csr 0.19.2 vs. DuckDB (335k Edges)",
         x=0.04,
         y=0.945,
         ha="left",
@@ -549,8 +570,8 @@ def plot_graph_traversal(graph: dict) -> Path:
     fig.text(
         0.04,
         0.865,
-        f"Graph traversal reuses Wine records with derived entity and relationship tables ({graph['meta']['csr_load_ms']:.1f} ms persisted CSR cold load).",
-        fontsize=11.8,
+        f"Exact row-by-row parity on G1–G3. lance-csr persisted load: {csr_load:.1f} ms (2.6×–7.1× vs. views; 0.56×–1.17× vs. in-mem).",
+        fontsize=11.0,
         color=C_SUBTEXT,
     )
 
@@ -569,7 +590,7 @@ def main() -> None:
     prep = json.loads((RESULTS_DIR / "01_storage_prep.json").read_text())
     fsl = json.loads((RESULTS_DIR / "02_fsl_take.json").read_text())
     ddb = json.loads((RESULTS_DIR / "03_duckdb_suite.json").read_text())
-    graph = json.loads((RESULTS_DIR / "04_graph_traversal.json").read_text())
+    graph_mat = json.loads((RESULTS_DIR / "07_graph_materialized.json").read_text())
 
     paths = [
         plot_write_time(prep),
@@ -577,7 +598,7 @@ def main() -> None:
         plot_fsl_random_take(fsl),
         plot_duckdb_analytical(ddb),
         plot_duckdb_vector_hybrid(ddb),
-        plot_graph_traversal(graph),
+        plot_graph_traversal(graph_mat),
     ]
     for p in paths:
         print(f"Generated {p}")
