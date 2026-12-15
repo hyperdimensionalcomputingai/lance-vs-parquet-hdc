@@ -23,9 +23,9 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 | **Total disk footprint (data + vector index)** | **2.07 GB** (`70 MB` idx) | 3.85 GB (`1.98 GB` idx) | 3.85 GB (`1.98 GB` idx) |
 | **Random `take` ($k = 10$, 8,192-d HV)** | **0.82 ms** | 170.42 ms (`208×` slower) | 2,507.33 ms (`3,058×` slower) |
 | **Analytical SQL (`Q1`–`Q4` in DuckDB)** | **3.2–5.4 ms** | 1.9–4.0 ms | 2.0–9.0 ms |
-| **Vector top-20 + fetch full 8,192-d HV (`Q7`)** | **25.40 ms** | 259.04 ms (`10.2×` slower) | 2,512.11 ms (`99×` slower) |
+| **Vector top-20 + fetch full 8,192-d HV (`Q7`)** | **24.57 ms** (`R@20=0.888`) | 235.10 ms from Parquet / **6.11 ms** via `u_idx.get()` (`R@20=0.980`) | 2,512.11 ms from Parquet |
 | **Filtered hybrid search (`Q8`, `France`, $\le$ \$50)** | **23.68 ms (`10/10` rows)** | 9.33 ms (`5.4/10` rows*) | 59.96 ms (`5.4/10` rows*) |
-| **2-hop graph traversal (`G1`, sibling wines)** | **2.66 ms** (`lance-csr`) | — | 12.21 ms (`4.6×` slower, SQL join) |
+| **Graph traversal (`G1`–`G3`, `lance-csr 0.19.2`)** | **0.90–7.43 ms** (`349 MiB` RSS) | **0.90–8.67 ms** (DuckDB in-mem, `460 MiB` RSS) | 5.27–19.71 ms (DuckDB Parquet views) |
 
 *\*Even with a 20× over-fetch (`k = 200`), the decoupled external index under-returned on selective SQL filters because it cannot pre-filter metadata columns.*
 
@@ -47,14 +47,18 @@ All storage layouts use **Zstd compression** for an apples-to-apples disk footpr
 │   ├── 02_bench_fsl_take.py          # Benchmark A: wide FSL random take + TorchHD compute
 │   ├── 03_bench_duckdb_suite.py      # Benchmark B: 10-query analytical + vector/hybrid DuckDB suite
 │   ├── 03b_bench_lance_datafusion.py # Analytical Q1-Q4 footnote: native Lance DataFusion SQL vs DuckDB
-│   ├── 04_bench_graph.py             # Benchmark C: multi-hop graph traversal (lance-csr vs DuckDB joins)
-│   └── 05_generate_charts.py         # Generates ggplot-style PNG charts in results/charts/
+│   ├── 04_bench_graph.py             # Benchmark C: multi-hop graph traversal (lance-csr vs DuckDB views)
+│   ├── 05_generate_charts.py         # Generates ggplot-style PNG charts in results/charts/
+│   ├── 06_bench_q7_index_fetch.py    # Q7 follow-up: USearch index get() vs Tuned Parquet vs Lance + R@20
+│   └── 07_bench_graph_materialized.py # Graph follow-up: lance-csr 0.19.2 vs DuckDB in-mem & Parquet views
 └── results/
     ├── 01_storage_prep.json
     ├── 02_fsl_take.json
     ├── 03_duckdb_suite.json
     ├── 03b_lance_datafusion_sql.json
     ├── 04_graph_traversal.json
+    ├── 06_q7_index_fetch.json
+    ├── 07_graph_materialized.json
     └── charts/                       # 300 DPI ggplot-style benchmark figures
 ```
 
@@ -111,6 +115,8 @@ uv run python scripts/02_bench_fsl_take.py
 uv run python scripts/03_bench_duckdb_suite.py
 uv run python scripts/03b_bench_lance_datafusion.py
 uv run python scripts/04_bench_graph.py
+uv run python scripts/06_bench_q7_index_fetch.py
+uv run python scripts/07_bench_graph_materialized.py
 uv run python scripts/05_generate_charts.py
 ```
 

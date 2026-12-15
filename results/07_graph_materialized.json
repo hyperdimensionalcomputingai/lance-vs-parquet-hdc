@@ -1,0 +1,180 @@
+{
+  "host": {
+    "cpu": "Apple M5",
+    "ram_gb": "24 GB",
+    "os": "macOS 27.2.1",
+    "python": "3.14.9",
+    "versions": {
+      "pylance": "15.0.0",
+      "duckdb": "2.0.1",
+      "lance-csr": "0.19.2",
+      "pyarrow": "26.0.1",
+      "polars": "2.2.0"
+    }
+  },
+  "meta": {
+    "g1_g2_measured_seeds": 25,
+    "g3_measured_seeds": 15,
+    "warmup_seeds": 3,
+    "output_materialization": "pyarrow.Table (identical across all 3 engines)",
+    "duckdb_materialized_columns": {
+      "Wine": [
+        "wine_id",
+        "title"
+      ],
+      "Winery": [
+        "winery_id",
+        "winery_name"
+      ],
+      "Variety": [
+        "variety_id",
+        "variety_name"
+      ],
+      "PRODUCED_BY": [
+        "wine_id",
+        "winery_id"
+      ],
+      "OF_VARIETY": [
+        "wine_id",
+        "variety_id"
+      ]
+    },
+    "g3_tie_breaker": "ORDER BY shared_wines DESC, wy2.winery_name ASC LIMIT 20",
+    "cache_state": "warm OS page cache; isolated subprocess per engine for clean RSS & load time"
+  },
+  "setup_and_memory": {
+    "duckdb_views": {
+      "view_setup_ms": 5.585,
+      "peak_rss_mb": 446.3
+    },
+    "duckdb_in_memory_tables": {
+      "load_tables_ms": 22.19,
+      "peak_rss_mb": 459.9
+    },
+    "lance_csr": {
+      "csr_build_and_persist_ms": 27.833,
+      "csr_load_init_ms": 8.61,
+      "peak_rss_mb": 348.6,
+      "csr_load_stats": {
+        "PRODUCED_BY": {
+          "edges": 119988,
+          "delta_edges": 0,
+          "tombstones": 0,
+          "unindexed_edges": 0,
+          "update": "loaded",
+          "version": 1,
+          "base_version": 1,
+          "build_ms": 7.263792,
+          "store_error": null
+        },
+        "OF_VARIETY": {
+          "edges": 119987,
+          "delta_edges": 0,
+          "tombstones": 0,
+          "unindexed_edges": 0,
+          "update": "loaded",
+          "version": 1,
+          "base_version": 1,
+          "build_ms": 7.242875000000001,
+          "store_error": null
+        },
+        "TASTED_BY": {
+          "edges": 95071,
+          "delta_edges": 0,
+          "tombstones": 0,
+          "unindexed_edges": 0,
+          "update": "loaded",
+          "version": 1,
+          "base_version": 1,
+          "build_ms": 7.23425,
+          "store_error": null
+        }
+      }
+    }
+  },
+  "row_parity": {
+    "G1": {
+      "duckdb_mem_exact_row_match": true,
+      "lance_csr_exact_row_match": true,
+      "seeds_checked": 28,
+      "total_rows_compared": 1201
+    },
+    "G2": {
+      "duckdb_mem_exact_row_match": true,
+      "lance_csr_exact_row_match": true,
+      "seeds_checked": 28,
+      "total_rows_compared": 164
+    },
+    "G3_untruncated": {
+      "duckdb_mem_exact_row_match": true,
+      "lance_csr_exact_row_match": true,
+      "seeds_checked": 18,
+      "total_rows_compared": 88197
+    },
+    "G3_limited": {
+      "duckdb_mem_exact_row_match": true,
+      "lance_csr_exact_row_match": true,
+      "seeds_checked": 18,
+      "total_rows_compared": 360
+    }
+  },
+  "queries": {
+    "G1_2hop_sibling_wines": {
+      "duckdb_parquet_views": {
+        "p50_ms": 11.338,
+        "p95_ms": 11.895,
+        "mean_ms": 11.276
+      },
+      "duckdb_in_memory": {
+        "p50_ms": 0.897,
+        "p95_ms": 1.051,
+        "mean_ms": 0.932
+      },
+      "lance_csr": {
+        "p50_ms": 1.608,
+        "p95_ms": 2.977,
+        "mean_ms": 1.763
+      },
+      "lance_csr_vs_views_p50": 7.05,
+      "lance_csr_vs_in_memory_p50": 0.56
+    },
+    "G2_2hop_winery_varieties": {
+      "duckdb_parquet_views": {
+        "p50_ms": 5.273,
+        "p95_ms": 5.512,
+        "mean_ms": 5.26
+      },
+      "duckdb_in_memory": {
+        "p50_ms": 1.049,
+        "p95_ms": 1.157,
+        "mean_ms": 1.047
+      },
+      "lance_csr": {
+        "p50_ms": 0.903,
+        "p95_ms": 0.946,
+        "mean_ms": 0.898
+      },
+      "lance_csr_vs_views_p50": 5.84,
+      "lance_csr_vs_in_memory_p50": 1.16
+    },
+    "G3_4hop_covarietal_wineries": {
+      "duckdb_parquet_views": {
+        "p50_ms": 19.715,
+        "p95_ms": 58.501,
+        "mean_ms": 24.952
+      },
+      "duckdb_in_memory": {
+        "p50_ms": 8.667,
+        "p95_ms": 38.095,
+        "mean_ms": 12.861
+      },
+      "lance_csr": {
+        "p50_ms": 7.429,
+        "p95_ms": 28.949,
+        "mean_ms": 10.59
+      },
+      "lance_csr_vs_views_p50": 2.65,
+      "lance_csr_vs_in_memory_p50": 1.17
+    }
+  }
+}

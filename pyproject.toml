@@ -10,7 +10,7 @@ requires-python = ">=3.14"
 dependencies = [
     "duckdb",
     "fastembed",
-    "lance-csr",
+    "lance-csr>=0.19.2",
     "matplotlib",
     "polars",
     "psutil",

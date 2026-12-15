@@ -1,0 +1,95 @@
+{
+  "host": {
+    "cpu": "Apple M5",
+    "ram_gb": "24 GB",
+    "os": "macOS 27.2.1",
+    "python": "3.14.9",
+    "versions": {
+      "pylance": "15.0.0",
+      "duckdb": "2.0.1",
+      "usearch": "2.26.6",
+      "lance-csr": "0.19.2",
+      "pyarrow": "26.0.1",
+      "torch": "2.15.0"
+    }
+  },
+  "meta": {
+    "k": 20,
+    "hv_dim": 8192,
+    "hv_storage_dtype": "float16",
+    "aligned_output_schema": "row_idx: int64\nwine_id: int64\ntitle: string\nhv: fixed_size_list<item: float>[8192]\n  child 0, item: float\n_distance: float",
+    "total_queries": 25,
+    "warmup_queries": 2,
+    "measured_queries": 23,
+    "cache_state": "warm OS page cache (after 2 warmup queries)",
+    "lance_nprobs": 20,
+    "lance_refine_factor": 10,
+    "usearch_expansion_search": 64,
+    "usearch_mode": "mmap_view",
+    "hdc_algebra_included": false
+  },
+  "verification": {
+    "lance_schema_aligned": true,
+    "usearch_ab_schemas_aligned": true,
+    "usearch_ab_metadata_and_order_exact_match": true,
+    "usearch_ab_max_abs_vector_diff": 0.0,
+    "lance_exact_cosine_recall_at_20": 0.888,
+    "usearch_exact_cosine_recall_at_20": 0.98
+  },
+  "paths": {
+    "lance_duckdb_published": {
+      "ann_only": {
+        "p50_ms": 23.845,
+        "p95_ms": 24.407,
+        "mean_ms": 23.846
+      },
+      "fetch_only_lance_take": {
+        "p50_ms": 0.883,
+        "p95_ms": 0.955,
+        "mean_ms": 0.889
+      },
+      "total_single_query": {
+        "p50_ms": 24.567,
+        "p95_ms": 24.943,
+        "mean_ms": 24.511
+      },
+      "recall_at_20": 0.888
+    },
+    "usearch_a_tuned_parquet_hv": {
+      "ann_only": {
+        "p50_ms": 3.113,
+        "p95_ms": 3.67,
+        "mean_ms": 3.065
+      },
+      "fetch_only": {
+        "p50_ms": 231.952,
+        "p95_ms": 254.921,
+        "mean_ms": 232.741
+      },
+      "total": {
+        "p50_ms": 235.098,
+        "p95_ms": 258.088,
+        "mean_ms": 235.807
+      },
+      "recall_at_20": 0.98
+    },
+    "usearch_b_index_hv_plus_parquet_meta": {
+      "ann_only": {
+        "p50_ms": 3.113,
+        "p95_ms": 3.67,
+        "mean_ms": 3.065
+      },
+      "fetch_only": {
+        "p50_ms": 3.039,
+        "p95_ms": 3.234,
+        "mean_ms": 3.012
+      },
+      "total": {
+        "p50_ms": 6.106,
+        "p95_ms": 6.78,
+        "mean_ms": 6.078
+      },
+      "recall_at_20": 0.98
+    }
+  }
+}

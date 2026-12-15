@@ -582,17 +582,17 @@ wheels = [
 
 [[package]]
 name = "lance-csr"
-version = "0.17.0"
+version = "0.19.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyarrow" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4e/e0/5b34e4d4a8873b057b5a12a14b883292e32176712aa602fc736aec94d924/lance_csr-0.17.0.tar.gz", hash = "sha256:31f362863bd352bb339c25b05c3acc5134a750766928ea6b56cd8b54376af6fc", size = 597538, upload-time = "2026-12-05T02:49:07.407Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/a6/8c5c905fa8dd2039291b9abfac8a51d1facc93073139a9f14e39d9a2eff5/lance_csr-0.19.2.tar.gz", hash = "sha256:6a8afc25c58437cd158c9a5d0809c6f2f1306060693e1fbca595a32a415e50db", size = 642843, upload-time = "2026-12-14T17:32:43.126Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/24/f9913fca7a70b77c1c4235bbc3ce7a438f5ba3e0cc16682680772514cd20/lance_csr-0.17.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:3868bbafb6596af6828ddf291b31138fb82e350e9662bf33a1a318f99e30de81", size = 69472301, upload-time = "2026-12-05T02:48:49.916Z" },
-    { url = "https://files.pythonhosted.org/packages/46/04/d703c4a3541f55e505298bebfe9dae70064244b24db62f9dc408cc6f4a7f/lance_csr-0.17.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:78274fcc5f923a25403392aeb1ba3f9bc858ad6a9ddd5ff69d9418e696a52ecd", size = 73606746, upload-time = "2026-12-05T02:48:54.9Z" },
-    { url = "https://files.pythonhosted.org/packages/83/0f/315c3766b46e48197140693f315c3f6da11473443bd78da27048cfbc53b5/lance_csr-0.17.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:1986a498fe1539f496303eeb5a6d4d21d87da72885f3e195adb40079d04234da", size = 78322868, upload-time = "2026-12-05T02:48:59.808Z" },
-    { url = "https://files.pythonhosted.org/packages/f5/cf/58b4859f58ec4737150fbf19375a7db23dcc6e91c05842d566c6606b51d9/lance_csr-0.17.0-cp312-abi3-win_amd64.whl", hash = "sha256:64032d9f10627bb93a75dbaf658b74aad88ae6ebb73cbe22cdc29d2d43ffe394", size = 83765012, upload-time = "2026-12-05T02:49:04.885Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/09/6212b9371e5fba31d16f8c4de45cd54f0a278df622e41c3a2d2e1ebab5da/lance_csr-0.19.2-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:d46cacd46653ab9a3e048a50b8fc94406a6bfdd9f6f88ed23e1daf07cb2f04aa", size = 69361545, upload-time = "2026-12-14T17:32:20.136Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/5d/bd6ff46b5866f762e081924d2e3f14d8f99c58335bcc9a7d4169148b24c6/lance_csr-0.19.2-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:fcba08de1ce0894e71b7990f7eb66df32ab9931dd5025900317d380cd7407298", size = 73491838, upload-time = "2026-12-14T17:32:26.805Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/f7/28796fbc1f5a6be610e0472c079760e6766653998375f9df043c3524be53/lance_csr-0.19.2-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:de804101d155f44045a888ce76a2742f6d9c744206770c80b3acc5a923589556", size = 78188913, upload-time = "2026-12-14T17:32:33.184Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/40/cda9b8480ec920bd4e88915bfed40da90aafe64c63366b343d5c5a574f37/lance_csr-0.19.2-cp312-abi3-win_amd64.whl", hash = "sha256:07d003a3792afc4cc9d3dcdf182cd81c4cd06582e8d1a1bfc45923f27a7ea962", size = 83669808, upload-time = "2026-12-14T17:32:40.452Z" },
 ]
 
 [[package]]
@@ -649,7 +649,7 @@ dev = [
 requires-dist = [
     { name = "duckdb" },
     { name = "fastembed" },
-    { name = "lance-csr" },
+    { name = "lance-csr", specifier = ">=0.19.2" },
     { name = "matplotlib" },
     { name = "polars" },
     { name = "psutil" },
